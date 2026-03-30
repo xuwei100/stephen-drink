@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>华勤Stephen的喝酒局 | 不醉不归</title>
+    <style>
+        /* ===== Reset & Base ===== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            color: #2c2c2c;
+            background: #faf8f5;
+            line-height: 1.7;
+        }
+        a { text-decoration: none; color: inherit; }
+        img { max-width: 100%; display: block; }
+
+        /* ===== Color Palette ===== */
+        :root {
+            --primary: #c0392b;
+            --primary-light: #e74c3c;
+            --gold: #d4a545;
+            --gold-light: #f0d78c;
+            --dark: #1a1a2e;
+            --warm-bg: #fdf6ee;
+            --card-bg: #ffffff;
+            --text-light: #666;
+            --text-dark: #222;
+        }
+
+        /* ===== Navigation ===== */
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 0 2rem;
+            display: flex; align-items: center; justify-content: space-between;
+            height: 70px;
+            transition: box-shadow 0.3s;
+        }
+        .navbar.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,0.3); }
+        .nav-logo {
+            font-size: 1.5rem; font-weight: 700; color: #fff;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .nav-logo .icon { font-size: 1.8rem; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a {
+            color: rgba(255,255,255,0.8); font-size: 0.95rem;
+            padding: 0.3rem 0; position: relative; transition: color 0.3s;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -2px; left: 0;
+            width: 0; height: 2px; background: var(--gold);
+            transition: width 0.3s;
+        }
+        .nav-links a:hover { color: #fff; }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-toggle { display: none; cursor: pointer; color: #fff; font-size: 1.5rem; }
+
+        /* ===== Hero ===== */
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--dark) 0%, #16213e 50%, #0f3460 100%);
+            display: flex; align-items: center; justify-content: center;
+            text-align: center; color: #fff;
+            position: relative; overflow: hidden;
+        }
+        .hero::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at 30% 70%, rgba(212,165,69,0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 30%, rgba(192,57,43,0.1) 0%, transparent 50%);
+        }
+        .hero-content { position: relative; z-index: 1; max-width: 800px; padding: 2rem; }
+        .hero-badge {
+            display: inline-block; padding: 0.4rem 1.2rem;
+            border: 1px solid var(--gold); border-radius: 50px;
+            color: var(--gold); font-size: 0.85rem; letter-spacing: 2px;
+            margin-bottom: 1.5rem; text-transform: uppercase;
+        }
+        .hero h1 {
+            font-size: 3.5rem; font-weight: 800;
+            line-height: 1.2; margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff 0%, var(--gold-light) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero p {
+            font-size: 1.25rem; color: rgba(255,255,255,0.7);
+            max-width: 600px; margin: 0 auto 2rem;
+        }
+        .hero-btn {
+            display: inline-block; padding: 0.9rem 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: #fff; border-radius: 50px; font-size: 1.05rem; font-weight: 600;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(192,57,43,0.4);
+        }
+        .hero-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(192,57,43,0.5); }
+
+        /* Floating emojis */
+        .float-emoji {
+            position: absolute; font-size: 2.5rem; opacity: 0.15;
+            animation: floatUp 8s ease-in-out infinite;
+        }
+        .float-emoji:nth-child(1) { left: 10%; top: 20%; animation-delay: 0s; }
+        .float-emoji:nth-child(2) { left: 80%; top: 60%; animation-delay: 2s; }
+        .float-emoji:nth-child(3) { left: 50%; top: 80%; animation-delay: 4s; }
+        .float-emoji:nth-child(4) { left: 25%; top: 70%; animation-delay: 1s; }
+        .float-emoji:nth-child(5) { left: 70%; top: 25%; animation-delay: 3s; }
+        @keyframes floatUp {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(15deg); }
+        }
+
+        /* ===== Section Common ===== */
+        .section { padding: 6rem 2rem; }
+        .section-title {
+            text-align: center; margin-bottom: 3.5rem;
+        }
+        .section-title h2 {
+            font-size: 2.2rem; font-weight: 700; color: var(--text-dark);
+            position: relative; display: inline-block;
+        }
+        .section-title h2::after {
+            content: ''; display: block; width: 60px; height: 3px;
+            background: var(--gold); margin: 0.8rem auto 0;
+        }
+        .section-title p {
+            color: var(--text-light); font-size: 1.05rem; margin-top: 0.8rem;
+        }
+
+        /* ===== About ===== */
+        .about { background: var(--warm-bg); }
+        .about-grid {
+            max-width: 1100px; margin: 0 auto;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+            align-items: center;
+        }
+        .about-img {
+            border-radius: 16px; overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .about-img img { width: 100%; height: 400px; object-fit: cover; }
+        .about-img::after {
+            content: '🍻'; position: absolute; bottom: -15px; right: -15px;
+            font-size: 3rem; background: var(--gold); border-radius: 50%;
+            width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 15px rgba(212,165,69,0.4);
+        }
+        .about-text h3 { font-size: 1.6rem; margin-bottom: 1rem; color: var(--text-dark); }
+        .about-text p { color: var(--text-light); margin-bottom: 1rem; }
+        .stats-row {
+            display: flex; gap: 2rem; margin-top: 2rem;
+        }
+        .stat-item { text-align: center; }
+        .stat-num {
+            font-size: 2.2rem; font-weight: 800; color: var(--primary);
+            line-height: 1;
+        }
+        .stat-label { font-size: 0.85rem; color: var(--text-light); margin-top: 0.3rem; }
+
+        /* ===== Gallery ===== */
+        .gallery { background: #fff; }
+        .gallery-grid {
+            max-width: 1200px; margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+        .gallery-item {
+            border-radius: 12px; overflow: hidden;
+            position: relative; cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .gallery-item:hover { transform: translateY(-5px); box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
+        .gallery-item img { width: 100%; height: 250px; object-fit: cover; transition: transform 0.5s; }
+        .gallery-item:hover img { transform: scale(1.05); }
+        .gallery-overlay {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            padding: 1.5rem 1rem 1rem; color: #fff;
+            transform: translateY(100%); transition: transform 0.3s;
+        }
+        .gallery-item:hover .gallery-overlay { transform: translateY(0); }
+        .gallery-overlay h4 { font-size: 1rem; }
+        .gallery-overlay span { font-size: 0.8rem; opacity: 0.8; }
+
+        /* ===== Events ===== */
+        .events { background: var(--warm-bg); }
+        .events-grid {
+            max-width: 1100px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+        .event-card {
+            background: var(--card-bg); border-radius: 16px;
+            overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .event-card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,0.12); }
+        .event-date {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: #fff; padding: 1.2rem; text-align: center;
+        }
+        .event-date .month { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
+        .event-date .day { font-size: 2.5rem; font-weight: 800; line-height: 1.1; }
+        .event-date .year { font-size: 0.85rem; opacity: 0.8; }
+        .event-info { padding: 1.5rem; }
+        .event-info h4 { font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--text-dark); }
+        .event-info p { font-size: 0.9rem; color: var(--text-light); margin-bottom: 0.8rem; }
+        .event-tag {
+            display: inline-block; padding: 0.2rem 0.8rem;
+            background: rgba(212,165,69,0.15); color: var(--gold);
+            border-radius: 20px; font-size: 0.8rem; font-weight: 600;
+        }
+
+        /* ===== Contact ===== */
+        .contact { background: var(--dark); color: #fff; text-align: center; }
+        .contact .section-title h2 { color: #fff; }
+        .contact .section-title h2::after { background: var(--gold); }
+        .contact .section-title p { color: rgba(255,255,255,0.6); }
+        .contact-info {
+            max-width: 800px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;
+        }
+        .contact-item {
+            padding: 2rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s, background 0.3s;
+        }
+        .contact-item:hover {
+            transform: translateY(-3px);
+            background: rgba(255,255,255,0.08);
+        }
+        .contact-icon { font-size: 2.2rem; margin-bottom: 0.8rem; }
+        .contact-item h4 { font-size: 1rem; margin-bottom: 0.3rem; color: var(--gold); }
+        .contact-item p { font-size: 0.9rem; color: rgba(255,255,255,0.6); }
+
+        /* ===== Footer ===== */
+        .footer {
+            background: #0d0d1a; color: rgba(255,255,255,0.4);
+            text-align: center; padding: 2rem;
+            font-size: 0.85rem;
+        }
+        .footer span { color: var(--gold); }
+
+        /* ===== Lightbox ===== */
+        .lightbox {
+            display: none; position: fixed; inset: 0; z-index: 2000;
+            background: rgba(0,0,0,0.9);
+            justify-content: center; align-items: center;
+            cursor: pointer;
+        }
+        .lightbox.active { display: flex; }
+        .lightbox img {
+            max-width: 90%; max-height: 90vh;
+            border-radius: 8px; box-shadow: 0 0 40px rgba(0,0,0,0.5);
+        }
+        .lightbox-close {
+            position: absolute; top: 1.5rem; right: 2rem;
+            font-size: 2rem; color: #fff; cursor: pointer;
+            background: none; border: none;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .nav-toggle { display: block; }
+            .nav-links.active {
+                display: flex; flex-direction: column;
+                position: absolute; top: 70px; left: 0; right: 0;
+                background: var(--dark); padding: 1.5rem 2rem;
+                gap: 1rem;
+            }
+            .hero h1 { font-size: 2.2rem; }
+            .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+            .contact-info { grid-template-columns: 1fr; }
+            .stats-row { justify-content: center; }
+        }
+
+        /* ===== Animations ===== */
+        .fade-in {
+            opacity: 0; transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="navbar" id="navbar">
+    <a href="#" class="nav-logo">
+        <span class="icon">🍺</span>
+        <span>Stephen的喝酒局</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+        <li><a href="#home">首页</a></li>
+        <li><a href="#about">关于酒局</a></li>
+        <li><a href="#gallery">名场面</a></li>
+        <li><a href="#events">下一局</a></li>
+        <li><a href="#contact">找Stephen</a></li>
+    </ul>
+    <div class="nav-toggle" id="navToggle">☰</div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="home">
+    <div class="float-emoji">🍺</div>
+    <div class="float-emoji">🥘</div>
+    <div class="float-emoji">🎉</div>
+    <div class="float-emoji">🍷</div>
+    <div class="float-emoji">🥂</div>
+    <div class="hero-content">
+        <div class="hero-badge">华勤Stephen · 喝酒局总舵</div>
+        <h1>Stephen喊你喝酒了<br>今晚不醉不归！</h1>
+        <p>华勤Stephen的喝酒局——Stephen组的局，你敢来就别想清醒着回去</p>
+        <a href="#events" class="hero-btn">🍻 看看最近的局</a>
+    </div>
+</section>
+
+<!-- About -->
+<section class="section about" id="about">
+    <div class="section-title fade-in">
+        <h2>关于酒局</h2>
+        <p>Stephen的酒量和他组局的频率一样，深不可测</p>
+    </div>
+    <div class="about-grid">
+        <div class="about-img fade-in">
+            <img src="images/WechatIMG427.jpg" alt="Stephen的喝酒局">
+        </div>
+        <div class="about-text fade-in">
+            <h3>不喝不是兄弟</h3>
+            <p>华勤Stephen，江湖人称"酒局发起机"。只要他一句"今晚有空不？"，就知道今晚又要上桌了。从火锅配啤酒到日料配清酒，从路边摊到包间，Stephen的局永远不缺人。</p>
+            <p>他有一个神奇的本事：不管多少人，最后都能喝到称兄道弟。酒过三巡后的Stephen，那才是真正的Stephen。</p>
+            <p>来过一次的人都知道——Stephen的局，去了就别想早回家。</p>
+            <div class="stats-row">
+                <div class="stat-item">
+                    <div class="stat-num">200+</div>
+                    <div class="stat-label">被灌过的人</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">80+</div>
+                    <div class="stat-label">场酒局</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">∞</div>
+                    <div class="stat-label">瓶酒阵亡</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Gallery -->
+<section class="section gallery" id="gallery">
+    <div class="section-title fade-in">
+        <h2>酒局名场面</h2>
+        <p>Stephen的局，从来不缺故事 📸</p>
+    </div>
+    <div class="gallery-grid" id="galleryGrid">
+        <div class="gallery-item fade-in">
+            <img src="images/WechatIMG425.jpg" alt="酸汤锅聚餐" data-full="images/WechatIMG425.jpg">
+            <div class="gallery-overlay">
+                <h4>🥘 Stephen的酸汤局</h4>
+                <span>一人一锅，配上小酒，Stephen说这叫"养生局"</span>
+            </div>
+        </div>
+        <div class="gallery-item fade-in">
+            <img src="images/WechatIMG427.jpg" alt="鸳鸯火锅大聚会" data-full="images/WechatIMG427.jpg">
+            <div class="gallery-overlay">
+                <h4>🍲 Stephen请客火锅夜</h4>
+                <span>啤酒管够，水果管饱，Stephen买单（真的吗？）</span>
+            </div>
+        </div>
+        <div class="gallery-item fade-in">
+            <img src="images/WechatIMG426.jpg" alt="酒后名场面" data-full="images/WechatIMG426.jpg">
+            <div class="gallery-overlay">
+                <h4>🎭 Stephen喝高了</h4>
+                <span>头套塑料袋蹲路边，这就是Stephen的酒后艺术</span>
+            </div>
+        </div>
+        <div class="gallery-item fade-in">
+            <img src="images/WechatIMG428.jpg" alt="酒后娱乐时间" data-full="images/WechatIMG428.jpg">
+            <div class="gallery-overlay">
+                <h4>🃏 Stephen的赌局</h4>
+                <span>喝完酒还要赢你的钱，Stephen就是这么狠</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Events -->
+<section class="section events" id="events">
+    <div class="section-title fade-in">
+        <h2>Stephen的下一局</h2>
+        <p>Stephen又在组局了，你来不来？🎉</p>
+    </div>
+    <div class="events-grid" id="eventsGrid">
+        <!-- Events populated by JS -->
+    </div>
+</section>
+
+<!-- Contact -->
+<section class="section contact" id="contact">
+    <div class="section-title fade-in">
+        <h2>找Stephen喝酒</h2>
+        <p>想上桌？加Stephen就行</p>
+    </div>
+    <div class="contact-info fade-in">
+        <div class="contact-item">
+            <div class="contact-icon">💬</div>
+            <h4>微信</h4>
+            <p>加Stephen微信<br>他拉你进群</p>
+        </div>
+        <div class="contact-item">
+            <div class="contact-icon">📧</div>
+            <h4>邮箱</h4>
+            <p>stephen_drink<br>@163.com</p>
+        </div>
+        <div class="contact-item">
+            <div class="contact-icon">📍</div>
+            <h4>据点</h4>
+            <p>Stephen常出没于<br>各大火锅店和居酒屋</p>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <p>© 2018 - 2026 华勤Stephen的喝酒局 · 来了就别想走，走了下次还得来 · Made with <span>❤️</span> & <span>🍺</span></p>
+</footer>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose">✕</button>
+    <img id="lightboxImg" src="" alt="大图预览">
+</div>
+
+<script>
+// ===== Gallery is now static HTML with real photos =====
+const galleryGrid = document.getElementById('galleryGrid');
+
+// ===== Events Data =====
+const eventsData = [
+    {
+        month: '四月', day: '12', year: '2026',
+        title: '🍺 Stephen的精酿品鉴局',
+        desc: 'Stephen说这次喝精酿，高端一点。地点待定，反正Stephen说了算。限10人，多了他请不起。',
+        tag: '品酒'
+    },
+    {
+        month: '四月', day: '26', year: '2026',
+        title: '🥘 Stephen的火锅局',
+        desc: 'Stephen又想吃火锅了。老规矩：能喝的坐Stephen旁边，不能喝的……也坐Stephen旁边。',
+        tag: '聚餐'
+    },
+    {
+        month: '五月', day: '10', year: '2026',
+        title: '🏖️ Stephen的疗伤局',
+        desc: '五一假期结束，Stephen要用酒精治愈上班恐惧症。清酒配刺身，喝到忘记明天是周一。',
+        tag: '聚餐'
+    },
+];
+
+const eventsGrid = document.getElementById('eventsGrid');
+eventsData.forEach(ev => {
+    const card = document.createElement('div');
+    card.className = 'event-card fade-in';
+    card.innerHTML = `
+        <div class="event-date">
+            <div class="month">${ev.month}</div>
+            <div class="day">${ev.day}</div>
+            <div class="year">${ev.year}</div>
+        </div>
+        <div class="event-info">
+            <h4>${ev.title}</h4>
+            <p>${ev.desc}</p>
+            <span class="event-tag">${ev.tag}</span>
+        </div>
+    `;
+    eventsGrid.appendChild(card);
+});
+
+// ===== Lightbox =====
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightboxImg');
+
+galleryGrid.addEventListener('click', e => {
+    const img = e.target.closest('.gallery-item')?.querySelector('img');
+    if (img) {
+        lightboxImg.src = img.dataset.full || img.src;
+        lightbox.classList.add('active');
+    }
+});
+lightbox.addEventListener('click', e => {
+    if (e.target !== lightboxImg) lightbox.classList.remove('active');
+});
+document.getElementById('lightboxClose').addEventListener('click', () => {
+    lightbox.classList.remove('active');
+});
+
+// ===== Navbar scroll effect =====
+window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ===== Mobile menu toggle =====
+document.getElementById('navToggle').addEventListener('click', () => {
+    document.getElementById('navLinks').classList.toggle('active');
+});
+document.querySelectorAll('.nav-links a').forEach(a => {
+    a.addEventListener('click', () => {
+        document.getElementById('navLinks').classList.remove('active');
+    });
+});
+
+// ===== Scroll fade-in animation =====
+const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+        }
+    });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// ===== Smooth active link highlighting =====
+const sections = document.querySelectorAll('section[id]');
+const navLinksAll = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(section => {
+        const sectionTop = section.offsetTop - 100;
+        if (scrollY >= sectionTop) current = section.getAttribute('id');
+    });
+    navLinksAll.forEach(a => {
+        a.style.color = a.getAttribute('href') === '#' + current
+            ? '#fff' : 'rgba(255,255,255,0.8)';
+    });
+});
+</script>
+
+</body>
+</html>
